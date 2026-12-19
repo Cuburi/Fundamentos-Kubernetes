@@ -69,6 +69,9 @@ bash semana-01-arquitectura/0.prepara-tu-laboratorio/setup-lab.sh
 kubectl apply -f semana-01-arquitectura/1.ejemplos/01-mi-primer-pod.yaml && kubectl get pods
 ```
 
+> [!TIP]
+> **🎓 ¡Obtén tu Certificado Verificable!** Al estar registrado en el [Muro de Asistentes](./ASISTENTES.md) y **completar los 32 retos rotos** (semanas `00` a `06`), podrás obtener tu **Certificado de Participación en PDF** (con ID único, código QR y duración de **7 semanas** — o **7 semanas + Proyecto Final** si también entregas KubeCafé Express), previa aprobación del organizador. Conoce los detalles en [`certificados/`](./certificados/README.md) o visita el **[Portal de Verificación](https://edwinbermudez91.github.io/Fundamentos-Kubernetes/certificados/)**.
+
 <table align="center">
   <tr>
     <th align="left">🏆 Portafolio y Gamificación</th>
@@ -78,6 +81,7 @@ kubectl apply -f semana-01-arquitectura/1.ejemplos/01-mi-primer-pod.yaml && kube
   <tr>
     <td valign="top">
       • <a href="./ASISTENTES.md"><b>Muro y Portafolios (<code>ASISTENTES.md</code>)</b></a><br>
+      • <a href="./certificados/README.md"><b>Certificados Verificables (PDF + QR)</b></a><br>
       • <a href="./aportes-comunidad/soluciones-retos">Carpeta de Portafolios</a><br>
       • <a href="./recursos/portafolio-y-badges.md">Guía de Portafolio y Badges</a><br>
       • <a href="https://github.com/edwinbermudez91/Fundamentos-Kubernetes/issues/new?template=bitacora-semanal.yml">Formulario de Bitácora Semanal</a><br>
