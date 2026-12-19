@@ -83,7 +83,18 @@ def pdf(ruta, ficha, enlace, plantilla=None, muestra=False):
     duracion = ("Duración: 7 semanas + Proyecto Final"
                 if ficha.get("proyectoFinal")
                 else "Duración: 7 semanas")
-    linea(duracion, 178, 20, azul, ancho=780, fuente="Helvetica-Bold")
+    dur_tam = min(23, 23 * 760 / max(1, c.stringWidth(duracion, "Helvetica-Bold", 23)))
+    pill_w = c.stringWidth(duracion, "Helvetica-Bold", dur_tam) + 64
+    pill_h = 36
+    pill_x = 724 - pill_w / 2
+    pill_y = 268
+    c.setFillColor("#E8F3FC")
+    c.setStrokeColor(azul)
+    c.setLineWidth(1.8)
+    c.roundRect(pill_x, pill_y, pill_w, pill_h, pill_h / 2, fill=1, stroke=1)
+    c.setFillColor(marino)
+    c.setFont("Helvetica-Bold", dur_tam)
+    c.drawCentredString(724, pill_y + 10.5, duracion)
     linea("MEDELLÍN, COLOMBIA", 151, 21)
     linea("Fecha de emisión · " + fecha_legible(ficha["fecha"]), 120, 22,
           ancho=500, fuente="Helvetica")
