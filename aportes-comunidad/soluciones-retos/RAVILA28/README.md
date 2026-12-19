@@ -13,6 +13,10 @@
 
 <a href="https://github.com/RAVILA28"><img src="../../../recursos/insignias/botones/icon-github.svg" width="16" height="16" alt="GitHub"/> <b>GitHub (<code>@RAVILA28</code>)</b></a> • <a href="https://www.linkedin.com/in/raymundo-avila-r-04775932"><img src="../../../recursos/insignias/botones/icon-linkedin.svg" width="16" height="16" alt="LinkedIn"/> <b>LinkedIn</b></a>
 
+[![🎓 Descargar mi certificado](../../../certificados/descargar.svg)](https://github.com/edwinbermudez91/Fundamentos-Kubernetes/releases/download/kcf-certificados-50513408781/KCF-DEC071B71252445280CD74A83DA3AF36.pdf)
+
+[Verificar credencial](https://edwinbermudez91.github.io/Fundamentos-Kubernetes/certificados/KCF-DEC071B71252445280CD74A83DA3AF36/)
+
 ---
 
 ### 🎖️ Rango Verificado • Cloud Native Medellín

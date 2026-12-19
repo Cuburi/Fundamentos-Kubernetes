@@ -13,6 +13,10 @@
 
 <a href="https://github.com/burbinagomez"><img src="../../../recursos/insignias/botones/icon-github.svg" width="16" height="16" alt="GitHub"/> <b>GitHub (<code>@burbinagomez</code>)</b></a> • <a href="https://www.linkedin.com/in/burbina-developer/"><img src="../../../recursos/insignias/botones/icon-linkedin.svg" width="16" height="16" alt="LinkedIn"/> <b>LinkedIn</b></a>
 
+[![🎓 Descargar mi certificado](../../../certificados/descargar.svg)](https://github.com/edwinbermudez91/Fundamentos-Kubernetes/releases/download/kcf-certificados-50513408781/KCF-CCA1DEB50D9D4E7397899EF07EF4A6A7.pdf)
+
+[Verificar credencial](https://edwinbermudez91.github.io/Fundamentos-Kubernetes/certificados/KCF-CCA1DEB50D9D4E7397899EF07EF4A6A7/)
+
 ---
 
 ### 🎖️ Rango Verificado • Cloud Native Medellín

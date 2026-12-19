@@ -1,0 +1,48 @@
+{
+  "nombre": "Airy Nieves",
+  "usuario": "aiops88",
+  "habilidades": [
+    {
+      "semana": "semana-00",
+      "temas": "Dockerfile, imágenes OCI, seguridad rootless, .dockerignore y redes en contenedores",
+      "retos": 5
+    },
+    {
+      "semana": "semana-01",
+      "temas": "Control Plane, Worker Nodes, kubectl, diagnóstico de Pods (ImagePullBackOff, CrashLoopBackOff, Pending)",
+      "retos": 4
+    },
+    {
+      "semana": "semana-02",
+      "temas": "ReplicaSets, Deployments, Self-Healing, Rolling Updates con cero caídas y Rollbacks",
+      "retos": 4
+    },
+    {
+      "semana": "semana-03",
+      "temas": "ClusterIP, NodePort, CoreDNS y enrutamiento HTTP moderno con Gateway API (Gateway y HTTPRoute)",
+      "retos": 4
+    },
+    {
+      "semana": "semana-04",
+      "temas": "ConfigMaps, Secrets, PersistentVolumes (PV) y PersistentVolumeClaims (PVC)",
+      "retos": 5
+    },
+    {
+      "semana": "semana-05",
+      "temas": "Liveness/Readiness Probes, Resource Requests/Limits y control de acceso RBAC",
+      "retos": 4
+    },
+    {
+      "semana": "semana-06",
+      "temas": "Helm Charts, Go templates, values.yaml, helm lint/test y rollbacks",
+      "retos": 6
+    }
+  ],
+  "carpeta": "aiops88",
+  "release": "kcf-certificados-50513408781",
+  "autorizacion": "kcf-autorizaciones-001",
+  "publicarBoton": true,
+  "id": "KCF-80054AD439D44A49A26A65D65F65FAA2",
+  "fecha": "2026-12-19",
+  "estado": "vigente"
+}

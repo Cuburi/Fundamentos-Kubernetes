@@ -13,6 +13,10 @@
 
 <a href="https://github.com/Arlex0296"><img src="../../../recursos/insignias/botones/icon-github.svg" width="16" height="16" alt="GitHub"/> <b>GitHub (<code>@Arlex0296</code>)</b></a>
 
+[![🎓 Descargar mi certificado](../../../certificados/descargar.svg)](https://github.com/edwinbermudez91/Fundamentos-Kubernetes/releases/download/kcf-certificados-50513408781/KCF-568611695B724A2A91F61CD64B55C4C6.pdf)
+
+[Verificar credencial](https://edwinbermudez91.github.io/Fundamentos-Kubernetes/certificados/KCF-568611695B724A2A91F61CD64B55C4C6/)
+
 ---
 
 ### 🎖️ Rango Verificado • Cloud Native Medellín
