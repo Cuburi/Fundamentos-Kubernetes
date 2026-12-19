@@ -39,10 +39,11 @@
     }
   ],
   "carpeta": "aiops88",
-  "release": "kcf-certificados-50513408781",
+  "release": "kcf-certificados-50517586808",
   "autorizacion": "kcf-autorizaciones-001",
   "publicarBoton": true,
   "id": "KCF-80054AD439D44A49A26A65D65F65FAA2",
   "fecha": "2026-12-19",
-  "estado": "vigente"
+  "estado": "vigente",
+  "proyectoFinal": false
 }

@@ -39,10 +39,11 @@
     }
   ],
   "carpeta": "parte193",
-  "release": "kcf-certificados-50513408781",
+  "release": "kcf-certificados-50517586808",
   "autorizacion": "kcf-autorizaciones-001",
   "publicarBoton": true,
   "id": "KCF-6CF9C69890D84659AC3DA041FA1431D8",
   "fecha": "2026-12-19",
-  "estado": "vigente"
+  "estado": "vigente",
+  "proyectoFinal": false
 }

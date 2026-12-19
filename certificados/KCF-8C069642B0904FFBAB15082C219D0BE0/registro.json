@@ -39,10 +39,11 @@
     }
   ],
   "carpeta": "eandreaja",
-  "release": "kcf-certificados-50513408781",
+  "release": "kcf-certificados-50517586808",
   "autorizacion": "kcf-autorizaciones-001",
   "publicarBoton": true,
   "id": "KCF-8C069642B0904FFBAB15082C219D0BE0",
   "fecha": "2026-12-19",
-  "estado": "vigente"
+  "estado": "vigente",
+  "proyectoFinal": false
 }

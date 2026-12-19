@@ -39,10 +39,11 @@
     }
   ],
   "carpeta": "juanjosegonzalezrosales",
-  "release": "kcf-certificados-50513408781",
+  "release": "kcf-certificados-50517586808",
   "autorizacion": "kcf-autorizaciones-001",
   "publicarBoton": true,
   "id": "KCF-C88B2062E3E74255B1C41BFF12196EDB",
   "fecha": "2026-12-19",
-  "estado": "vigente"
+  "estado": "vigente",
+  "proyectoFinal": false
 }
