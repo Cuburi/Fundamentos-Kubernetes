@@ -41,6 +41,7 @@ const habilidades = progreso.detailedReport
               retos:r.solvedCount}));
 console.log(JSON.stringify({nombre:persona.nombre, usuario, habilidades,
   cumple:g.cumpleRetosCertificado(progreso),
+  proyectoFinal:Boolean(progreso.hasProyectoFinal),
   carpeta:progreso.hasPortfolioDir ? progreso.userFolderName : null}));
 """
 
@@ -79,6 +80,10 @@ def pdf(ruta, ficha, enlace, plantilla=None, muestra=False):
     nombre = ficha["nombre"].strip()
     nombre.encode("cp1252")  # Helvetica usa WinAnsi.
     linea(nombre, 522, 78, ancho=900)
+    duracion = ("Duración: 7 semanas + Proyecto Final"
+                if ficha.get("proyectoFinal")
+                else "Duración: 7 semanas")
+    linea(duracion, 194, 22, azul, ancho=780, fuente="Helvetica-Bold")
     linea("MEDELLÍN, COLOMBIA", 151, 21)
     linea("Fecha de emisión · " + fecha_legible(ficha["fecha"]), 120, 22,
           ancho=500, fuente="Helvetica")
@@ -113,6 +118,9 @@ def pagina(ficha):
             lista = "".join(f'<li><b>{escape(h["semana"])} · {h["retos"]} retos</b><br>'
                             f'{escape(h["temas"])}</li>' for h in ficha["habilidades"])
             temas = f"<h2>Habilidades practicadas al emitir el certificado</h2><ul>{lista}</ul>"
+    duracion = ("Duración: 7 semanas + Proyecto Final"
+                if ficha.get("proyectoFinal")
+                else "Duración: 7 semanas")
     return f"""<!doctype html>
 <html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{estado} · Cloud Native Medellín</title>
@@ -127,7 +135,7 @@ Cloud Native Medellín · <strong>{estado}</strong>
 <h1>Certificado de participación</h1>
 <p>Fundamentos de Docker y Kubernetes · De Cero a Capitán</p>
 <h2>{escape(ficha['nombre'])} · @{escape(ficha['usuario'])}</h2>
-<p>Emisión · {fecha_legible(ficha['fecha'])}<br><code>{escape(ficha['id'])}</code></p>
+<p>{duracion}<br>Emisión · {fecha_legible(ficha['fecha'])}<br><code>{escape(ficha['id'])}</code></p>
 <p>Compara el nombre y el identificador con los del PDF.</p>
 {enlaces}{temas}
 <p>Emitido por la comunidad Cloud Native Medellín.</p>
@@ -233,16 +241,43 @@ def revocar(codigo):
     participante(ficha["usuario"], actualizar=True)
 
 
+def regenerar(permitidos, plantilla=None):
+    """Regenera los PDF y páginas de los certificados vigentes conservando ID y fecha."""
+    for archivo in sorted(DEST.glob("KCF-*/registro.json")):
+        ficha = json.loads(archivo.read_text())
+        if ficha.get("estado") != "vigente":
+            continue
+        usuario = ficha["usuario"]
+        datos = participante(usuario)
+        if datos:
+            ficha["proyectoFinal"] = bool(datos.get("proyectoFinal"))
+            ficha["habilidades"] = datos.get("habilidades", ficha.get("habilidades", []))
+            ficha["carpeta"] = datos.get("carpeta", ficha.get("carpeta"))
+        if os.environ.get("KCF_RELEASE"):
+            etiqueta = os.environ["KCF_RELEASE"]
+            if not re.fullmatch(r"kcf-certificados-[0-9]+", etiqueta):
+                raise ValueError("Etiqueta de emisión inválida")
+            ficha["release"] = etiqueta
+        destino = DEST / ficha["id"]
+        pdf(destino / "certificado.pdf", ficha, PAGES + ficha["id"] + "/", plantilla)
+        guardar(destino, ficha)
+        participante(usuario, actualizar=True)
+        print(f"{usuario} · regenerado · {ficha['id']} · pf={ficha.get('proyectoFinal', False)}")
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     accion = parser.add_mutually_exclusive_group(required=True)
     accion.add_argument("--automatico", action="store_true")
     accion.add_argument("--emitir", metavar="USUARIO")
+    accion.add_argument("--regenerar", action="store_true")
     accion.add_argument("--revocar", metavar="ID")
     parser.add_argument("--plantilla", type=Path, help="Fondo 4:3 sin nombre, fecha, QR ni ID")
     args = parser.parse_args()
     if args.revocar:
         revocar(args.revocar)
         print(PAGES + args.revocar + "/")
+    elif args.regenerar:
+        regenerar(autorizados(), args.plantilla)
     else:
         sincronizar(autorizados(), args.emitir, args.plantilla)

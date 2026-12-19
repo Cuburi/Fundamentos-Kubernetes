@@ -8,6 +8,11 @@ on:
     types: [completed]
     branches: [main]
   workflow_dispatch:
+    inputs:
+      regenerar:
+        description: Regenerar los certificados vigentes conservando ID y fecha (publica nueva release inmutable)
+        type: boolean
+        default: false
   schedule:
     - cron: '25 12 * * *'
 
@@ -58,7 +63,11 @@ jobs:
           echo "$KCF_SHA256  $RUNNER_TEMP/autorizados.json" | sha256sum -c -
           export CERTIFICADOS_AUTORIZADOS
           CERTIFICADOS_AUTORIZADOS=$(cat "$RUNNER_TEMP/autorizados.json")
-          python scripts/aprobaciones.py procesar
+          if [ "${{ github.event.inputs.regenerar }}" = "true" ]; then
+            python scripts/certificados.py --regenerar
+          else
+            python scripts/aprobaciones.py procesar
+          fi
 
       - name: Publicar certificados y portafolios en main
         env:
