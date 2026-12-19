@@ -148,7 +148,7 @@ def autorizados():
     return {u.lower() for u in usuarios}
 
 
-def sincronizar(permitidos, solo=None, plantilla=None):
+def sincronizar(permitidos, solo=None, plantilla=None, aprobaciones=None):
     registros = {}
     for archivo in DEST.glob("KCF-*/registro.json"):
         ficha = json.loads(archivo.read_text())
@@ -172,7 +172,7 @@ def sincronizar(permitidos, solo=None, plantilla=None):
             destino = DEST / ficha["id"]
             if not (destino / "certificado.pdf").is_file():
                 raise FileNotFoundError(f"PDF ausente en {destino}")
-            visible = usuario in permitidos
+            visible = usuario in permitidos or bool(ficha.get("aprobacion"))
             if ficha.get("publicarBoton") != visible:
                 ficha["publicarBoton"] = visible
                 guardar(destino, ficha)
@@ -187,6 +187,8 @@ def sincronizar(permitidos, solo=None, plantilla=None):
             if solo:
                 raise ValueError("Faltan requisitos para la emisión")
             continue
+        if aprobaciones and usuario in aprobaciones:
+            ficha["aprobacion"] = aprobaciones[usuario]
         codigo = emitir(ficha, plantilla)
         participante(usuario, actualizar=True)
         print(f"{usuario} · {PAGES}{codigo}/")
@@ -198,7 +200,10 @@ def emitir(ficha, plantilla):
         if not re.fullmatch(r"kcf-certificados-[0-9]+", etiqueta):
             raise ValueError("Etiqueta de emisión inválida")
         ficha["release"] = etiqueta
-        ficha["autorizacion"] = os.environ["KCF_AUTORIZACION"]
+        if "aprobacion" in ficha:
+            ficha["autorizacion"] = f"{REPO}/actions/runs/{ficha['aprobacion']['revision']}"
+        else:
+            ficha["autorizacion"] = os.environ["KCF_AUTORIZACION"]
     ficha["publicarBoton"] = True
     ficha.update(id="KCF-" + uuid.uuid4().hex.upper(), fecha=fecha_actual(),
                  estado="vigente")

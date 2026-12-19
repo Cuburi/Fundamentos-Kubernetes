@@ -15,35 +15,42 @@ evaluador que el ranking. Para emitir se requieren las tres condiciones siguient
 - Estar en `asistentes.json` como estudiante y tener carpeta de soluciones.
 - Completar los **32 retos oficiales** de las semanas 00 a 06. El proyecto final,
   las bitácoras y los XP adicionales son opcionales.
-- Figurar en la lista aprobada por el equipo para publicar el nombre, usuario, PDF y habilidades.
+- Tener aprobación individual del organizador para publicar el nombre, usuario,
+  PDF y habilidades. Los ocho certificados iniciales conservan su
+  [lista de autorizaciones inmutable](https://github.com/edwinbermudez91/Fundamentos-Kubernetes/releases/tag/kcf-autorizaciones-001).
 
-### Configuración para organizadores
+### Cómo aprobar a una persona
 
-El lote inicial usa [la lista de ocho participantes aprobada](https://github.com/edwinbermudez91/Fundamentos-Kubernetes/releases/tag/kcf-autorizaciones-001).
-Actions comprueba que esa release sea inmutable y que el archivo coincida con el
-SHA-256 fijado en el workflow. El contenido de la lista se pasa al generador
-en la variable de entorno temporal `CERTIFICADOS_AUTORIZADOS`.
+1. En [Actions → Aprobar certificado](https://github.com/edwinbermudez91/Fundamentos-Kubernetes/actions/workflows/aprobar-certificado.yml)
+   abre **Certificado para @usuario** en estado **Waiting**.
+2. Revisa el nombre, el portafolio y el consentimiento para publicación.
+   Selecciona **Review deployments**, marca **certificados** y pulsa
+   **Approve and deploy** o **Reject**.
+3. Tras la aprobación, el [emisor](https://github.com/edwinbermudez91/Fundamentos-Kubernetes/actions/workflows/certificados.yml)
+   comprueba en la API que la revisión pertenece al entorno y a la cuenta
+   `edwinbermudez91`. Vuelve a evaluar los 32 retos y compara el nombre con
+   el registro del commit revisado. Publica el PDF y el acta `aprobaciones.json`
+   en una release inmutable y enlaza el certificado desde el portafolio.
 
-1. Para cambiar las autorizaciones, confirma el consentimiento y publica una nueva
-   release inmutable con otro número. Adjunta `autorizados.json` con la lista
-   completa de usuarios autorizados, sin @, por ejemplo `["ana","juan"]`.
-2. Actualiza `KCF_AUTORIZACION` y `KCF_SHA256` en el workflow mediante revisión.
-   Revisa también cualquier cambio al generador o a sus permisos.
-3. Ejecuta **Actions → Emitir certificados de participación → Run workflow → main**.
-   También se ejecuta tras una evaluación de gamificación exitosa en main y a diario
-   a las 12:25 UTC (07:25 en Colombia).
-4. El bot usa `GH_BOT_PAT` para publicar desde main y crear una release inmutable
-   con los PDF del lote. Si el paso de publicación falla después del commit,
-   reintenta la misma ejecución para conservar el identificador del lote.
-5. El portafolio y la página del QR enlazan al adjunto original. El flujo compara
-   los SHA-256 de los PDF vigentes de main con los adjuntos en cada ejecución.
+El entorno `certificados` acepta únicamente la rama `main`, requiere la
+revisión de `edwinbermudez91` y desactiva la omisión administrativa.
+La [solicitud](../.github/workflows/aprobar-certificado.yml) se crea al finalizar
+la gamificación y durante la comprobación diaria a las 07:25 de Colombia.
+También puedes iniciar la detección desde **Emitir certificados de participación**
+con **Run workflow** en main.
+
+Mientras la solicitud figure en el historial se evita repetirla. Si fue rechazada,
+cancelada, caducó o cambió el nombre, usa **Aprobar certificado → Run workflow**
+en main con el usuario sin @ para iniciar una nueva revisión. Solo cuenta la más
+reciente. Los certificados revocados quedan excluidos. El bot usa `GH_BOT_PAT`
+para publicar los originales. Si falla tras el commit de emisión, reintenta
+la misma ejecución para conservar el identificador del lote.
 
 Los originales se identifican por su etiqueta de release y su ID. El contenido de
 main y las páginas de verificación pueden cambiar. GitHub bloquea la sustitución
 de adjuntos de una release inmutable, aunque permite eliminar la release completa.
 Consulta [las garantías de GitHub](https://docs.github.com/en/code-security/concepts/supply-chain-security/immutable-releases).
 
-Retirar un usuario de la lista oculta el botón durante la próxima sincronización.
 La revocación marca la ficha y retira la copia de main. El original permanece
 en la release. Comprueba siempre el estado vigente en la página del QR.
 

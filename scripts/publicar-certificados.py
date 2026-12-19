@@ -31,15 +31,23 @@ def publicar():
         if etiqueta == actual and not salida("git", "ls-remote", "https://github.com/" + os.environ["GITHUB_REPOSITORY"] + ".git", "refs/tags/" + actual):
             with tempfile.TemporaryDirectory() as tmp:
                 archivos = []
+                aprobaciones = []
                 for carpeta in carpetas:
                     destino = Path(tmp) / (carpeta.name + ".pdf")
                     shutil.copyfile(carpeta / "certificado.pdf", destino)
                     archivos.append(str(destino))
+                    registro = json.loads((carpeta / "registro.json").read_text())
+                    if "aprobacion" in registro:
+                        aprobaciones.append({k: registro[k] for k in ("id", "usuario", "aprobacion")})
+                if aprobaciones:
+                    acta = Path(tmp) / "aprobaciones.json"
+                    acta.write_text(json.dumps(aprobaciones, indent=2) + "\n")
+                    archivos.append(str(acta))
                 subprocess.run([
                     "gh", "release", "create", actual, *archivos, "--latest=false",
                     "--target", salida("git", "rev-parse", "HEAD"),
-                    "--title", f"KubeCafé · {len(archivos)} certificados de participación",
-                    "--notes", "Autorización del lote · " + os.environ["KCF_AUTORIZACION"]
+                    "--title", f"KubeCafé · Certificados de participación ({len(carpetas)})",
+                    "--notes", "Revisiones de GitHub Actions en aprobaciones.json" if aprobaciones else os.environ["KCF_AUTORIZACION"]
                 ], check=True)
         release = json.loads(salida("gh", "api", f"repos/{{owner}}/{{repo}}/releases/tags/{etiqueta}"))
         if release.get("immutable") is not True:
