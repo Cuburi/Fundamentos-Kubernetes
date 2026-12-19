@@ -11,6 +11,20 @@ En este módulo aprenderás qué es realmente un contenedor, cómo escribir un `
 
 ---
 
+## 🧭 Antes de empezar
+
+**Nivel** Inicial · **Duración estimada** 60–90 min de práctica guiada, más el tiempo de los retos.
+
+**Conocimientos y herramientas previas** — Terminal y Docker en ejecución. Comprueba el motor con `docker info`.
+
+[Ejemplos](./1.ejemplos/README.md) · [Retos](./2.reto-roto/) · [Cierre de la semana](#cierre-de-la-semana)
+
+## 🎯 Objetivos de Aprendizaje
+
+1. Construir una imagen con un Dockerfile y ejecutar un contenedor.
+2. Publicar el puerto de la aplicación y comprobar la respuesta HTTP.
+3. Detectar errores de configuración y reducir los privilegios del proceso.
+
 ## 🧠 Resumen en 2 minutos (Sin enredos)
 
 Seguro has escuchado el dilema más viejo de la informática:
@@ -203,6 +217,37 @@ En la carpeta [`2.reto-roto/`](./2.reto-roto/README.md) encontrarás 5 desafíos
 | **El archivo no existe dentro del contenedor** | Olvidaste la instrucción `COPY` en el `Dockerfile` o el archivo fue excluido por `.dockerignore`. | Revisa tu `Dockerfile` y valida que la ruta de origen y destino existan. |
 
 
+
+## Cierre de la semana
+
+### Resultado esperado
+
+El servidor del ejemplo 01 devuelve tu página HTML en el puerto publicado.
+
+### Autoevaluación
+
+Si Nginx escucha en el puerto 80, ¿qué URL abres con `-p 8080:80`?
+
+<details>
+<summary>Compara tu respuesta</summary>
+
+Abre `http://localhost:8080`. El primer número indica el puerto del equipo y el segundo, el del contenedor.
+
+</details>
+
+### Criterios de aprobación
+
+La semana se completa al validar los **5 retos** (+50 XP en total). Cada reto suma 10 XP. La bitácora opcional (`bitacora.md`, más de 40 caracteres) suma otros 10 XP.
+
+Guarda tus soluciones en `aportes-comunidad/soluciones-retos/TU_USUARIO/semana-00/`. Desde la raíz del repositorio, sustituye `TU_USUARIO` por tu usuario de GitHub y verifica tu entrega antes de abrir el PR.
+
+```bash
+./scripts/verificar-reto.sh TU_USUARIO semana-00
+```
+
+### Limpieza del laboratorio
+
+Identifica tu contenedor con `docker ps -a`, detenlo con `docker stop NOMBRE` y retíralo con `docker rm NOMBRE`. Conserva los volúmenes que contengan datos útiles.
 
 ---
 

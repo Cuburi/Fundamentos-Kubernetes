@@ -9,6 +9,14 @@
 
 ---
 
+## 🧭 Antes de empezar
+
+**Nivel** Intermedio · **Duración estimada** 90–120 min de práctica guiada, más el tiempo de los retos.
+
+**Conocimientos y herramientas previas** — Deployments y selectores. Para probar HTTPRoute necesitas las CRD de Gateway API y un controlador compatible.
+
+[Ejemplos](./1.ejemplos/README.md) · [Retos](./2.reto-roto/) · [Cierre de la semana](#cierre-de-la-semana)
+
 ## 🎯 Objetivos de Aprendizaje
 
 Al finalizar esta semana serás capaz de:
@@ -100,6 +108,37 @@ semana-03-services-gateway/
    Entra a [`2.reto-roto/README.md`](./2.reto-roto/README.md), reproduce los fallos en tu clúster, repáralos en tu carpeta de `aportes-comunidad/soluciones-retos/<tu-usuario>/semana-03/` y envía tu Pull Request.
 3. **Documenta tu bitácora (+10 XP):**
    Usa el [Formulario de Bitácora Semanal](https://github.com/edwinbermudez91/Fundamentos-Kubernetes/issues/new?template=bitacora-semanal.yml) eligiendo `semana-03`.
+
+## Cierre de la semana
+
+### Resultado esperado
+
+En el ejemplo 01, `kubectl get endpointslices -l kubernetes.io/service-name=cocina-svc` muestra direcciones de los Pods de cocina.
+
+### Autoevaluación
+
+Si los Pods están listos y el Service no tiene destinos, ¿qué compararías primero?
+
+<details>
+<summary>Compara tu respuesta</summary>
+
+Compara el selector del Service con las etiquetas de los Pods en el mismo namespace. Si hay destinos pero la conexión falla, revisa también el targetPort.
+
+</details>
+
+### Criterios de aprobación
+
+La semana se completa al validar los **4 retos** (+40 XP en total). Cada reto suma 10 XP. La bitácora opcional (`bitacora.md`, más de 40 caracteres) suma otros 10 XP.
+
+Guarda tus soluciones en `aportes-comunidad/soluciones-retos/TU_USUARIO/semana-03/`. Desde la raíz del repositorio, sustituye `TU_USUARIO` por tu usuario de GitHub y verifica tu entrega antes de abrir el PR.
+
+```bash
+./scripts/verificar-reto.sh TU_USUARIO semana-03
+```
+
+### Limpieza del laboratorio
+
+Confirma el contexto con `kubectl config current-context`. Retira primero las HTTPRoute del ejercicio y después sus Services y Deployments. Conserva el controlador y las CRD compartidas.
 
 ---
 

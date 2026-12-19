@@ -55,14 +55,14 @@ flowchart TB
 
         subgraph APP["⚙️ Capa de Aplicación (UID 10001 · RO RootFS · Drop ALL · Seccomp RuntimeDefault)"]
             direction LR
-            FE["🖥️ Mostrador (Deployment · 2 réplicas · PDB)\nNginx 1.27 Alpine · :8080\nHeaders OWASP · Inyecta X-API-Key\nBloquea /api/internal/ con 403"]
-            API["🧾 Caja (Deployment · 2 réplicas · PDB)\nPython 3.12 ThreadingHTTPServer · :8000\ninitContainer wait-for-db\n/health · /ready · /metrics"]
-            WORKER["👨‍🍳 Barista (Deployment · 1->3 / HPA)\nPython 3.12 Worker · Sin puertos\nFOR UPDATE SKIP LOCKED\nAuth: INTERNAL_API_KEY"]
+            FE["🖥️ Mostrador (Deployment · 2 réplicas · PDB)\nNginx Alpine · :8080\nHeaders OWASP · Inyecta X-API-Key\nBloquea /api/internal/ con 403"]
+            API["🧾 Caja (Deployment · 2 réplicas · PDB)\nPython ThreadingHTTPServer · :8000\ninitContainer wait-for-db\n/health · /ready · /metrics"]
+            WORKER["👨‍🍳 Barista (Deployment · 1 réplica · HPA opcional)\nPython Worker · Sin puertos\nFOR UPDATE SKIP LOCKED\nAuth: INTERNAL_API_KEY"]
         end
 
         subgraph DATA["🗄️ Capa de Datos Persistente"]
             direction LR
-            DB["🐘 Bodega DB (StatefulSet · Headless Svc)\nPostgreSQL 16 Alpine · :5432\nUID 999 · RO RootFS + emptyDir /tmp y /var/run"]
+            DB["🐘 Bodega DB (StatefulSet · Headless Svc)\nPostgreSQL Alpine · :5432\nUID 999 · RO RootFS + emptyDir /tmp y /var/run"]
             VCT[("💾 volumeClaimTemplates\nPVC -> StorageClass Dinámico -> PV")]
         end
 
@@ -122,11 +122,13 @@ flowchart TB
 
 ### 🧩 Desglose por Componente (Responsabilidad, Seguridad y Objetos K8s)
 
-| Capa | Componente | Objeto Kubernetes | Imagen / Runtime | Puerto y Comunicación | Controles de Seguridad y Resiliencia |
+Las etiquetas de la tabla corresponden a las imágenes base. Consulta el digest SHA-256 exacto en los Dockerfiles de [Mostrador](./app/mostrador/Dockerfile), [Caja](./app/caja/Dockerfile) y [Barista](./app/barista/Dockerfile). Para PostgreSQL, consulta [Compose](./docker-compose.yml) y los [valores de Helm](./chart/kubecafe-express/values.yaml).
+
+| Capa | Componente | Objeto Kubernetes | Imagen base / Runtime | Puerto y Comunicación | Controles de Seguridad y Resiliencia |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **Edge / UI** | **🖥️ Mostrador** | `Deployment` (2 réplicas) + `Service (NodePort 30080)` + `PDB` | `nginx:1.27-alpine` | Expone `:8080` → Proxy `/api/` a `caja:8000` | `UID 10001`, `RO RootFS`, headers OWASP (`nosniff`, `DENY`), inyecta `X-API-Key` desde `Secret`, bloquea `/api/internal/` (`403`). |
-| **API / Core** | **🧾 Caja** | `Deployment` (2 réplicas) + `Service (ClusterIP)` + `PDB` | `python:3.12-alpine` (`ThreadingHTTPServer`) | Escucha `:8000` → Conecta a `bodega-db:5432` | `UID 10001`, `RO RootFS`, `initContainer` (`wait-for-db`), `startup/readiness/liveness` probes, `hmac.compare_digest`, separación `API_KEY` vs `INTERNAL_API_KEY`, SQL parametrizado. |
-| **Worker** | **👨‍🍳 Barista** | `Deployment` (1→3 réplicas) + `HPA` (Bonus) | `python:3.12-alpine` | Sin puertos expuestos → Consume `caja:8000/internal/*` | `UID 10001`, `RO RootFS`, autenticado con `INTERNAL_API_KEY`, concurrencia sin duplicados (`FOR UPDATE SKIP LOCKED`). |
+| **Edge / UI** | **🖥️ Mostrador** | `Deployment` (2 réplicas) + `Service (NodePort 30080)` + `PDB` | `nginx:1.31-alpine` | Expone `:8080` → Proxy `/api/` a `caja:8000` | `UID 10001`, `RO RootFS`, headers OWASP (`nosniff`, `DENY`), inyecta `X-API-Key` desde `Secret`, bloquea `/api/internal/` (`403`). |
+| **API / Core** | **🧾 Caja** | `Deployment` (2 réplicas) + `Service (ClusterIP)` + `PDB` | `python:3.15-alpine` (`ThreadingHTTPServer`) | Escucha `:8000` → Conecta a `bodega-db:5432` | `UID 10001`, `RO RootFS`, `initContainer` (`wait-for-db`), `startup/readiness/liveness` probes, `hmac.compare_digest`, separación `API_KEY` vs `INTERNAL_API_KEY`, SQL parametrizado. |
+| **Worker** | **👨‍🍳 Barista** | `Deployment` (1 réplica) + `HPA` opcional (1–4 réplicas) | `python:3.15-alpine` | Sin puertos expuestos → Consume `caja:8000/internal/*` | `UID 10001`, `RO RootFS`, autenticado con `INTERNAL_API_KEY`, concurrencia sin duplicados (`FOR UPDATE SKIP LOCKED`). |
 | **Datos** | **🐘 Bodega DB** | `StatefulSet` + `Headless Service` + `volumeClaimTemplates` | `postgres:16-alpine` | Escucha `:5432` (solo accesible desde `caja`) | `UID 999`, `fsGroup: 999`, `RO RootFS` + `emptyDir` (`/var/run/postgresql`, `/tmp`), persistencia en `PVC → StorageClass → PV`. |
 | **Red Zero Trust** | **🧱 NetworkPolicies** | 6 objetos `NetworkPolicy` (Cilium) | Nativo Kubernetes | `default-deny-all` + reglas mínimas por `app` | Solo `caja` llega a `:5432`; solo `mostrador`, `barista` y `test` llegan a `caja:8000`; DNS limitado a `kube-system:53`. |
 | **Gobernanza** | **🔐 Identidad & Cuotas** | `ServiceAccount`, `ResourceQuota`, `LimitRange`, `PSS: restricted` | Nativo Kubernetes | Aplica a todo el namespace `kubecafe-express` | `automountServiceAccountToken: false`, límites de CPU/RAM por namespace y rechazo automático de Pods privilegiados/root. |
@@ -271,7 +273,7 @@ Si prefieres no instalar Kubernetes en tu equipo, usa el playground oficial [**K
 
 ## ![Misión 2](../recursos/insignias/botones/mision-2.svg) Containeriza tu Cafetería (`+25 XP` · Semana 00)
 
-En esta misión construirás las 3 imágenes endurecidas (`python:3.12-alpine` multi-stage y `nginx:1.27-alpine`), validarás que corren como **usuario no-root (`UID 10001`)** y probarás el flujo completo en local con Docker Compose:
+En esta misión construirás las 3 imágenes endurecidas (Caja con construcción multietapa, Barista y Mostrador), validarás que corren como **usuario no-root (`UID 10001`)** y probarás el flujo completo en local con Docker Compose:
 
 ```bash
 cd proyecto-final

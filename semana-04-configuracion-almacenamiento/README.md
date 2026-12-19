@@ -9,6 +9,14 @@
 
 ---
 
+## 🧭 Antes de empezar
+
+**Nivel** Intermedio · **Duración estimada** 90–120 min de práctica guiada, más el tiempo de los retos.
+
+**Conocimientos y herramientas previas** — Pods, variables de entorno y volúmenes. Revisa las clases disponibles con `kubectl get storageclass` antes de probar el aprovisionamiento dinámico.
+
+[Ejemplos](./1.ejemplos/README.md) · [Retos](./2.reto-roto/) · [Cierre de la semana](#cierre-de-la-semana)
+
 ## 🎯 Objetivos de Aprendizaje
 
 Al finalizar esta semana serás capaz de:
@@ -80,6 +88,37 @@ semana-04-configuracion-almacenamiento/
    Entra a [`2.reto-roto/README.md`](./2.reto-roto/README.md), reproduce los fallos en tu clúster, repáralos en `aportes-comunidad/soluciones-retos/<tu-usuario>/semana-04/` y envía tu Pull Request.
 3. **Documenta tu bitácora (+10 XP):**
    Usa el [Formulario de Bitácora Semanal](https://github.com/edwinbermudez91/Fundamentos-Kubernetes/issues/new?template=bitacora-semanal.yml) eligiendo `semana-04`.
+
+## Cierre de la semana
+
+### Resultado esperado
+
+En el ejemplo 01, `kubectl exec barista-config-env -- printenv MONEDA` devuelve `COP`. En la práctica de persistencia, vuelve a leer un dato tras reemplazar el Pod que usa el mismo PVC.
+
+### Autoevaluación
+
+¿Un cambio de MONEDA en el ConfigMap actualiza el entorno del proceso en ejecución?
+
+<details>
+<summary>Compara tu respuesta</summary>
+
+Las variables se toman al iniciar el contenedor. Recrea el Pod y vuelve a consultar MONEDA para comparar.
+
+</details>
+
+### Criterios de aprobación
+
+La semana se completa al validar los **5 retos** (+50 XP en total). Cada reto suma 10 XP. La bitácora opcional (`bitacora.md`, más de 40 caracteres) suma otros 10 XP.
+
+Guarda tus soluciones en `aportes-comunidad/soluciones-retos/TU_USUARIO/semana-04/`. Desde la raíz del repositorio, sustituye `TU_USUARIO` por tu usuario de GitHub y verifica tu entrega antes de abrir el PR.
+
+```bash
+./scripts/verificar-reto.sh TU_USUARIO semana-04
+```
+
+### Limpieza del laboratorio
+
+Confirma el contexto con `kubectl config current-context`. Retira los consumidores antes de sus ConfigMaps y Secrets. Revisa la política de recuperación del PV y guarda tus datos antes de eliminar un PVC.
 
 ---
 

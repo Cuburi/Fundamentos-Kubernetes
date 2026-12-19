@@ -637,7 +637,7 @@ flowchart LR
 * 🚀 [**Entrar a la Semana 06**](./semana-06-helm) | 🧪 [**Ir a los Ejemplos**](./semana-06-helm/1.ejemplos) | 💥 [**Resolver los Retos Rotos (+60 XP)**](./semana-06-helm/2.reto-roto) | 📊 [**Ver Diapositivas PDF**](./recursos/diapositivas/6.KubeCafe-Helm-Charts-y-Despliegues-Parametrizados.pdf) | 🎮 [**Simulador: Flujo 6 (Helm Rollback)**](https://edwinbermudez91.github.io/Fundamentos-Kubernetes/recursos/simulador-interactivo-kubernetes.html) | 📺 [**Sesión 13**](https://www.youtube.com/watch?v=1aWNE55lKvY)
 </details>
 
-<details open>
+<details>
 <summary><img src="./recursos/insignias/botones/pill-desplegar.svg" height="22" align="absmiddle" alt="Desplegar" /> &nbsp;<b>🎓 Proyecto Final: KubeCafé Express — Harbor, GitOps, StatefulSet &amp; Observabilidad (+250 XP · Ruta a 1,000 XP)</b></summary>
 <br>
 

@@ -10,6 +10,20 @@
 
 ---
 
+## 🧭 Antes de empezar
+
+**Nivel** Inicial · **Duración estimada** 60–90 min de práctica guiada, más el tiempo de los retos.
+
+**Conocimientos y herramientas previas** — Imágenes y puertos de Docker. Prepara Kind y kubectl o usa el laboratorio en línea.
+
+[Ejemplos](./1.ejemplos/README.md) · [Retos](./2.reto-roto/) · [Cierre de la semana](#cierre-de-la-semana)
+
+## 🎯 Objetivos de Aprendizaje
+
+1. Identificar el nodo que ejecuta un Pod y consultar sus eventos.
+2. Desplegar un Pod desde YAML y comprobar que está listo.
+3. Distinguir fallos de planificación, descarga de imagen y ejecución.
+
 ## 🧠 Resumen en 2 minutos: Bienvenido a ☕ KubeCafé
 
 En la **Semana 00** aprendimos a tostar el **🌱 Grano verde** (`Código`), seguir la **📜 Receta** (`Dockerfile`), empacar la **📦 Bolsa sellada** (`Imagen Docker`) y servir una **☕ Taza de café** (`Contenedor`).
@@ -157,6 +171,37 @@ Cuando ejecutes `kubectl get pods`, el estado (`STATUS`) te dará la primera pis
 | **`ImagePullBackOff`** / **`ErrImagePull`** | 👨‍🍳 El **Barista (`kubelet`)** fue a la bodega pero esa 📦 **bolsa de café** no existe o está bajo llave. | La imagen de Docker está mal escrita, el tag no existe o el repositorio es privado. | `kubectl describe pod <nombre>` *(Revisa qué imagen intentó descargar)*. |
 | **`CrashLoopBackOff`** | ☕ La **taza se sirve pero se cae al piso** una y otra vez apenas el barista la suelta. | El contenedor arrancó, pero el proceso principal adentro terminó con error o se apagó. | `kubectl logs <nombre>` *(Lee el error que arrojó la aplicación)*. |
 | **`Error de validación al hacer apply`** | 🛎️ La **Caja Registradora (`apiserver`)** rechazó la orden porque el formulario YAML está mal escrito o mal indentado. | El archivo YAML tiene un error de sintaxis, indentación o un campo mal escrito. | Usa `kubectl explain pod --recursive` o revisa la línea del error en terminal. |
+
+## Cierre de la semana
+
+### Resultado esperado
+
+En el ejemplo 01, `kubectl get pod hola-medellin` muestra `1/1` en READY.
+
+### Autoevaluación
+
+¿Cómo distinguirías un Pod sin nodo asignado de otro cuya imagen no se puede descargar?
+
+<details>
+<summary>Compara tu respuesta</summary>
+
+Consulta `kubectl describe pod NOMBRE`. Busca el nodo asignado y los eventos `FailedScheduling` o `Failed to pull image`.
+
+</details>
+
+### Criterios de aprobación
+
+La semana se completa al validar los **4 retos** (+40 XP en total). Cada reto suma 10 XP. La bitácora opcional (`bitacora.md`, más de 40 caracteres) suma otros 10 XP.
+
+Guarda tus soluciones en `aportes-comunidad/soluciones-retos/TU_USUARIO/semana-01/`. Desde la raíz del repositorio, sustituye `TU_USUARIO` por tu usuario de GitHub y verifica tu entrega antes de abrir el PR.
+
+```bash
+./scripts/verificar-reto.sh TU_USUARIO semana-01
+```
+
+### Limpieza del laboratorio
+
+Confirma el contexto con `kubectl config current-context`. Retira el Pod con `kubectl delete pod hola-medellin` si lo creaste para la práctica. Conserva el clúster para la semana 02.
 
 ---
 

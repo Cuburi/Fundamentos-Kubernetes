@@ -9,6 +9,14 @@
 
 ---
 
+## 🧭 Antes de empezar
+
+**Nivel** Avanzado · **Duración estimada** 90–120 min de práctica guiada, más el tiempo de los retos.
+
+**Conocimientos y herramientas previas** — Deployments, Services y plantillas YAML. Comprueba `helm version` y el contexto de kubectl antes de instalar.
+
+[Ejemplos](./1.ejemplos/README.md) · [Retos](./2.reto-roto/) · [Cierre de la semana](#cierre-de-la-semana)
+
 ## 🎯 Objetivos de Aprendizaje
 
 Al finalizar esta semana serás capaz de:
@@ -29,6 +37,37 @@ Al finalizar esta semana serás capaz de:
 | **`2.reto-roto/`** | 6 retos prácticos (4 de Charts/Templates + 2 interactivos de CLI y `helm test` — `+60 XP`) | [💥 Abrir Retos Rotos](./2.reto-roto/README.md) |
 
 ---
+
+## Cierre de la semana
+
+### Resultado esperado
+
+Desde la carpeta de esta semana, `helm lint 1.ejemplos/kubecafe-chart` termina sin errores. Compara `helm template demo 1.ejemplos/kubecafe-chart` con el mismo comando añadiendo `-f 1.ejemplos/kubecafe-chart/values-prod.yaml`.
+
+### Autoevaluación
+
+¿Cómo eliges la revisión que recuperarás si falla una actualización?
+
+<details>
+<summary>Compara tu respuesta</summary>
+
+Consulta `helm history RELEASE -n NAMESPACE` e identifica la última revisión que funcionó. Tras el rollback, comprueba el estado y ejecuta las pruebas del chart.
+
+</details>
+
+### Criterios de aprobación
+
+La semana se completa al validar los **6 retos** (+60 XP en total). Cada reto suma 10 XP. La bitácora opcional (`bitacora.md`, más de 40 caracteres) suma otros 10 XP.
+
+Guarda tus soluciones en `aportes-comunidad/soluciones-retos/TU_USUARIO/semana-06/`. Desde la raíz del repositorio, sustituye `TU_USUARIO` por tu usuario de GitHub y verifica tu entrega antes de abrir el PR.
+
+```bash
+./scripts/verificar-reto.sh TU_USUARIO semana-06
+```
+
+### Limpieza del laboratorio
+
+Confirma el contexto con `kubectl config current-context`. Si instalaste el chart, localiza tu release con `helm list -A` y ejecuta `helm uninstall RELEASE -n NAMESPACE` con sus valores reales. El renderizado local no crea recursos.
 
 ## 🚀 Siguiente paso: `🎓 Proyecto Final — KubeCafé Express (+250 XP)`
 

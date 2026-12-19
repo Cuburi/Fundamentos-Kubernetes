@@ -10,6 +10,14 @@
 
 ---
 
+## 🧭 Antes de empezar
+
+**Nivel** Intermedio · **Duración estimada** 75–105 min de práctica guiada, más el tiempo de los retos.
+
+**Conocimientos y herramientas previas** — Pods, etiquetas y kubectl. Comprueba que hay un nodo Ready con `kubectl get nodes`.
+
+[Ejemplos](./1.ejemplos/README.md) · [Retos](./2.reto-roto/) · [Cierre de la semana](#cierre-de-la-semana)
+
 ## 🎯 Objetivos de Aprendizaje
 
 Al finalizar esta semana serás capaz de:
@@ -201,6 +209,37 @@ En la carpeta [`2.reto-roto/`](./2.reto-roto/) encontrarás 4 manifiestos dañad
 4. **No uses la etiqueta `:latest` en producción**: Hace imposible saber qué versión de código corre en cada revisión y dificulta los rollbacks fiables. Usa tags semánticos (ej: `v1.2.3` o hash de commit git).
 5. **Alinea siempre `matchLabels` con `template.metadata.labels`**: La inmutabilidad del selector impedirá que apliques cambios si no coinciden.
 
+
+## Cierre de la semana
+
+### Resultado esperado
+
+En el ejemplo 01, `kubectl get deployment cafecito-app` vuelve a mostrar `3/3` tras eliminar un Pod.
+
+### Autoevaluación
+
+¿Por qué cambia el nombre del Pod y se mantiene el número de réplicas?
+
+<details>
+<summary>Compara tu respuesta</summary>
+
+El ReplicaSet crea un Pod nuevo para recuperar el número deseado. Comprueba su identidad con `kubectl get pods -o wide`.
+
+</details>
+
+### Criterios de aprobación
+
+La semana se completa al validar los **4 retos** (+40 XP en total). Cada reto suma 10 XP. La bitácora opcional (`bitacora.md`, más de 40 caracteres) suma otros 10 XP.
+
+Guarda tus soluciones en `aportes-comunidad/soluciones-retos/TU_USUARIO/semana-02/`. Desde la raíz del repositorio, sustituye `TU_USUARIO` por tu usuario de GitHub y verifica tu entrega antes de abrir el PR.
+
+```bash
+./scripts/verificar-reto.sh TU_USUARIO semana-02
+```
+
+### Limpieza del laboratorio
+
+Confirma el contexto con `kubectl config current-context`. Retira el Deployment del ejemplo 01 con `kubectl delete deployment cafecito-app` y comprueba que desaparecen sus réplicas.
 
 ---
 

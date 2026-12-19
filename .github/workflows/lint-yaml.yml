@@ -65,6 +65,10 @@ jobs:
                   assert not hpas and barista["replicas"] == 2
           PYTEST
 
+      - name: Comprobar documentación de KubeCafé y las siete semanas
+        run: python scripts/ci/validar_documentacion.py
+
+
       - name: ⚙️ Validar scripts y validadores del repositorio
         run: |
           node --check scripts/generar-asistentes.js
