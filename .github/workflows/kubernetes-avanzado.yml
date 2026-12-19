@@ -72,7 +72,7 @@ jobs:
             kind load docker-image --name "$CLUSTER" kubecafe-{caja,barista,mostrador}:1.0.0
           fi
           if [[ "$GRUPO" == gitops ]]; then
-            docker build -t kubecafe-git:ci .github/kind/advanced/git
+            docker build -t kubecafe-git:ci scripts/ci/git
             kind load docker-image --name "$CLUSTER" kubecafe-git:ci
           fi
 
