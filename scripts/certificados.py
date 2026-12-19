@@ -1,10 +1,12 @@
 """Emite certificados de participación aprobados desde la raíz del repositorio."""
 import argparse
 import json
+import os
 import re
 import subprocess
 import uuid
-from datetime import date
+from datetime import date, datetime
+from zoneinfo import ZoneInfo
 from html import escape
 from pathlib import Path
 
@@ -15,6 +17,9 @@ from reportlab.pdfgen.canvas import Canvas
 
 ROOT = Path(__file__).resolve().parents[1]
 DEST = ROOT / "certificados"
+PLANTILLA = DEST / "plantilla.png"
+MESES = ("enero", "febrero", "marzo", "abril", "mayo", "junio",
+         "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre")
 PAGES = "https://edwinbermudez91.github.io/Fundamentos-Kubernetes/certificados/"
 REPO = "https://github.com/edwinbermudez91/Fundamentos-Kubernetes"
 EVALUAR = """
@@ -22,21 +27,38 @@ const g = require('./scripts/generar-asistentes.js');
 const usuario = process.argv[1].toLowerCase();
 const persona = require('./asistentes.json').find(p =>
   g.cleanGithubUser(p.github).toLowerCase() === usuario);
-if (!persona) throw Error('Participante sin registro');
+if (!persona || g.INSTRUCTORS.includes(usuario)) {
+  console.log('null');
+  process.exit(0);
+}
 const progreso = g.evaluateUserProgress(usuario, g.discoverOfficialChallenges());
+if (process.argv[2] === 'portafolio' && progreso.hasPortfolioDir) {
+  g.generateStudentPortfolioReadme(persona, progreso);
+}
 const habilidades = progreso.detailedReport
   .filter(r => r.isComplete && g.WEEK_METADATA[r.weekKey])
   .map(r => ({semana:r.weekKey, temas:g.WEEK_METADATA[r.weekKey].skills,
               retos:r.solvedCount}));
 console.log(JSON.stringify({nombre:persona.nombre, usuario, habilidades,
+  cumple:g.cumpleRetosCertificado(progreso),
   carpeta:progreso.hasPortfolioDir ? progreso.userFolderName : null}));
 """
 
 
-def participante(usuario):
+def fecha_actual():
+    return datetime.now(ZoneInfo("America/Bogota")).date().isoformat()
+
+
+def fecha_legible(iso):
+    dia = date.fromisoformat(iso)
+    return f"{dia.day} de {MESES[dia.month - 1]} de {dia.year}"
+
+
+def participante(usuario, actualizar=False):
     if not re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9-]{0,38}", usuario):
         raise ValueError("Usuario de GitHub inválido")
-    datos = subprocess.check_output(["node", "-e", EVALUAR, usuario], cwd=ROOT)
+    modo = "portafolio" if actualizar else "evaluar"
+    datos = subprocess.check_output(["node", "-e", EVALUAR, usuario, modo], cwd=ROOT)
     return json.loads(datos)
 
 
@@ -53,23 +75,13 @@ def pdf(ruta, ficha, enlace, plantilla=None, muestra=False):
         c.setFont(fuente, tam)
         c.drawCentredString(x, y, texto)
 
-    if plantilla:
-        c.drawImage(str(plantilla), 0, 0, width=1448, height=1086)
-    else:
-        c.setFillColor(marino)
-        c.rect(0, 955, 1448, 131, fill=1, stroke=0)
-        linea("CLOUD NATIVE MEDELLÍN     /     KUBECafé".upper(), 1005, 32, "#FFFFFF")
-        linea("C E R T I F I C A D O", 825, 36, azul)
-        linea("DE PARTICIPACIÓN", 736, 72)
-        linea("Otorgado a", 612, 32, fuente="Helvetica")
-        linea("Por su participación en el grupo de estudio", 421, 30, fuente="Helvetica")
-        linea("Fundamentos de Docker y Kubernetes", 354, 50)
-        linea("De Cero a Capitán", 285, 42, azul)
-        linea("MEDELLÍN, COLOMBIA    /    " + ficha["fecha"], 155, 22)
-    if not muestra:
-        nombre = ficha["nombre"]
-        nombre.encode("cp1252")  # Evita publicar caracteres que Helvetica no puede representar.
-        linea(nombre, 522, 78, ancho=900)
+    c.drawImage(str(plantilla or PLANTILLA), 0, 0, width=1448, height=1086)
+    nombre = ficha["nombre"].strip()
+    nombre.encode("cp1252")  # Helvetica usa WinAnsi.
+    linea(nombre, 522, 78, ancho=900)
+    linea("MEDELLÍN, COLOMBIA", 151, 21)
+    linea("Fecha de emisión · " + fecha_legible(ficha["fecha"]), 120, 22,
+          ancho=500, fuente="Helvetica")
     qr = QrCodeWidget(enlace, barWidth=168, barHeight=168, barLevel="M", barBorder=4)
     dibujo = Drawing(168, 168)
     dibujo.add(qr)
@@ -90,7 +102,10 @@ def pagina(ficha):
     enlaces = ""
     temas = ""
     if vigente:
-        enlaces = '<a download href="./certificado.pdf">Descargar PDF</a>'
+        descarga = "./certificado.pdf"
+        if ficha.get("release"):
+            descarga = f"{REPO}/releases/download/{ficha['release']}/{ficha['id']}.pdf"
+        enlaces = f'<a download href="{escape(descarga)}">Descargar PDF</a>'
         if ficha["carpeta"]:
             url = REPO + "/tree/main/aportes-comunidad/soluciones-retos/" + ficha["carpeta"]
             enlaces += f' <a href="{escape(url)}">Ver portafolio</a>'
@@ -112,7 +127,7 @@ Cloud Native Medellín · <strong>{estado}</strong>
 <h1>Certificado de participación</h1>
 <p>Fundamentos de Docker y Kubernetes · De Cero a Capitán</p>
 <h2>{escape(ficha['nombre'])} · @{escape(ficha['usuario'])}</h2>
-<p>Emisión · {ficha['fecha']}<br><code>{escape(ficha['id'])}</code></p>
+<p>Emisión · {fecha_legible(ficha['fecha'])}<br><code>{escape(ficha['id'])}</code></p>
 <p>Compara el nombre y el identificador con los del PDF.</p>
 {enlaces}{temas}
 <p>Emitido por la comunidad Cloud Native Medellín.</p>
@@ -120,13 +135,72 @@ Cloud Native Medellín · <strong>{estado}</strong>
 """
 
 
-def emitir(usuario, plantilla=None):
-    ficha = participante(usuario)
-    for registro in DEST.glob("KCF-*/registro.json"):
-        anterior = json.loads(registro.read_text())
-        if anterior["usuario"] == ficha["usuario"] and anterior["estado"] == "vigente":
-            return anterior["id"]
-    ficha.update(id="KCF-" + uuid.uuid4().hex.upper(), fecha=date.today().isoformat(),
+def autorizados():
+    valor = os.environ.get("CERTIFICADOS_AUTORIZADOS", "").strip()
+    if not valor:
+        raise ValueError("Configura CERTIFICADOS_AUTORIZADOS con una lista JSON de usuarios")
+    usuarios = json.loads(valor)
+    if not isinstance(usuarios, list) or not all(
+        isinstance(u, str) and re.fullmatch(r"[a-zA-Z0-9](?:[a-zA-Z0-9]|-(?=[a-zA-Z0-9])){0,38}", u)
+        for u in usuarios
+    ):
+        raise ValueError("Se esperaba una lista JSON de usuarios de GitHub sin @")
+    return {u.lower() for u in usuarios}
+
+
+def sincronizar(permitidos, solo=None, plantilla=None):
+    registros = {}
+    for archivo in DEST.glob("KCF-*/registro.json"):
+        ficha = json.loads(archivo.read_text())
+        if ficha["id"] != archivo.parent.name or not re.fullmatch(r"KCF-[A-F0-9]{32}", ficha["id"]):
+            raise ValueError(f"Registro incoherente en {archivo}")
+        registros.setdefault(ficha["usuario"], []).append(ficha)
+
+    usuarios = permitidos | set(registros)
+    if solo:
+        if solo.lower() not in permitidos:
+            raise ValueError("Participante sin autorización")
+        usuarios = {solo.lower()}
+
+    for usuario in sorted(usuarios):
+        historial = registros.get(usuario, [])
+        vigentes = [r for r in historial if r["estado"] == "vigente"]
+        if len(vigentes) > 1:
+            raise ValueError(f"Hay certificados vigentes duplicados para {usuario}")
+        if vigentes:
+            ficha = vigentes[0]
+            destino = DEST / ficha["id"]
+            if not (destino / "certificado.pdf").is_file():
+                raise FileNotFoundError(f"PDF ausente en {destino}")
+            visible = usuario in permitidos
+            if ficha.get("publicarBoton") != visible:
+                ficha["publicarBoton"] = visible
+                guardar(destino, ficha)
+            participante(usuario, actualizar=True)
+            print(f"{usuario} · registro existente · {ficha['id']}")
+            continue
+        if usuario not in permitidos or (historial and not solo):
+            continue  # La reemisión tras revocación requiere una orden explícita.
+        ficha = participante(usuario)
+        if not ficha or not ficha.pop("cumple"):
+            print(f"{usuario} · pendiente de registro o de los 32 retos")
+            if solo:
+                raise ValueError("Faltan requisitos para la emisión")
+            continue
+        codigo = emitir(ficha, plantilla)
+        participante(usuario, actualizar=True)
+        print(f"{usuario} · {PAGES}{codigo}/")
+
+
+def emitir(ficha, plantilla):
+    if os.environ.get("KCF_RELEASE"):
+        etiqueta = os.environ["KCF_RELEASE"]
+        if not re.fullmatch(r"kcf-certificados-[0-9]+", etiqueta):
+            raise ValueError("Etiqueta de emisión inválida")
+        ficha["release"] = etiqueta
+        ficha["autorizacion"] = os.environ["KCF_AUTORIZACION"]
+    ficha["publicarBoton"] = True
+    ficha.update(id="KCF-" + uuid.uuid4().hex.upper(), fecha=fecha_actual(),
                  estado="vigente")
     destino = DEST / ficha["id"]
     temporal = DEST / ("." + ficha["id"])
@@ -148,20 +222,22 @@ def revocar(codigo):
     destino = DEST / codigo
     ficha = json.loads((destino / "registro.json").read_text())
     ficha["estado"] = "revocado"
+    ficha["publicarBoton"] = False
     guardar(destino, ficha)
     (destino / "certificado.pdf").unlink(missing_ok=True)
+    participante(ficha["usuario"], actualizar=True)
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     accion = parser.add_mutually_exclusive_group(required=True)
+    accion.add_argument("--automatico", action="store_true")
     accion.add_argument("--emitir", metavar="USUARIO")
     accion.add_argument("--revocar", metavar="ID")
-    parser.add_argument("--plantilla", type=Path, help="Fondo 4:3 sin nombre y con el año correcto")
+    parser.add_argument("--plantilla", type=Path, help="Fondo 4:3 sin nombre, fecha, QR ni ID")
     args = parser.parse_args()
-    if args.emitir:
-        codigo = emitir(args.emitir, args.plantilla)
+    if args.revocar:
+        revocar(args.revocar)
+        print(PAGES + args.revocar + "/")
     else:
-        codigo = args.revocar
-        revocar(codigo)
-    print(PAGES + codigo + "/")
+        sincronizar(autorizados(), args.emitir, args.plantilla)

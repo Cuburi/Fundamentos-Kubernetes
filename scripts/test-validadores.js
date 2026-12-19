@@ -11,6 +11,8 @@ const path = require('path');
 const {
   CHALLENGE_VALIDATORS,
   discoverOfficialChallenges,
+  cumpleRetosCertificado,
+  botonCertificado,
   evaluateUserProgress
 } = require('./generar-asistentes.js');
 
@@ -174,6 +176,27 @@ try {
       return { id, validate: files => files.some(f => f.relPath === id + '.txt') };
     });
   }
+  // Certificado independiente de las bitácoras, los XP y el proyecto final.
+  const completo = progress();
+  assert(cumpleRetosCertificado(completo));
+  assert.strictEqual(botonCertificado(testUser, completo, solutionsDir), '');
+  const id = 'KCF-' + 'A'.repeat(32);
+  const dirCert = path.join(solutionsDir, id);
+  fs.mkdirSync(dirCert);
+  const registro = (estado, publicarBoton) => fs.writeFileSync(
+    path.join(dirCert, 'registro.json'), JSON.stringify({ id, usuario: testUser, estado, publicarBoton })
+  );
+  registro('vigente', true);
+  assert.strictEqual(botonCertificado(testUser, completo, solutionsDir), '');
+  fs.writeFileSync(path.join(dirCert, 'certificado.pdf'), 'prueba');
+  assert(botonCertificado(testUser, completo, solutionsDir).includes(id + '/certificado.pdf'));
+  assert.strictEqual(botonCertificado('otro', completo, solutionsDir), '');
+  const parcial = { ...completo, points: 1000, totalSolvedChallenges: 31 };
+  assert.strictEqual(botonCertificado(testUser, parcial, solutionsDir), '');
+  registro('vigente', false);
+  assert.strictEqual(botonCertificado(testUser, completo, solutionsDir), '');
+  registro('revocado', true);
+  assert.strictEqual(botonCertificado(testUser, completo, solutionsDir), '');
   assert.strictEqual(progress().points, 400);
   const pfDir = path.join(testBase, 'proyecto-final');
   execFileSync(prepare, [testUser, pfDir]);

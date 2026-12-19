@@ -1455,6 +1455,33 @@ function buildShareLinks(user, nombre, rango, points, hasPortfolioDir = false, f
   };
 }
 
+// La participación se acredita con los 32 retos semanales, independientemente de los XP.
+function cumpleRetosCertificado(progreso) {
+  return progreso.hasPortfolioDir && progreso.totalSolvedChallenges === 32 &&
+    Object.keys(WEEK_METADATA).every(week => progreso.detailedReport.some(r =>
+      r.weekKey === week && r.isComplete && r.solvedCount === CHALLENGE_VALIDATORS[week].length
+    ));
+}
+
+function botonCertificado(user, progreso, dir = path.join(ROOT, 'certificados')) {
+  if (!cumpleRetosCertificado(progreso) || !fs.existsSync(dir)) return '';
+  for (const id of fs.readdirSync(dir)) {
+    if (!/^KCF-[A-F0-9]{32}$/.test(id)) continue;
+    const archivo = path.join(dir, id, 'registro.json');
+    if (!fs.existsSync(archivo)) continue;
+    const registro = JSON.parse(fs.readFileSync(archivo, 'utf8'));
+    if (registro.id !== id || registro.usuario !== user.toLowerCase() ||
+        registro.estado !== 'vigente' || registro.publicarBoton !== true ||
+        !fs.existsSync(path.join(dir, id, 'certificado.pdf'))) continue;
+    const url = `https://edwinbermudez91.github.io/Fundamentos-Kubernetes/certificados/${id}/`;
+    const pdf = /^kcf-certificados-[0-9]+$/.test(registro.release)
+      ? `${REPO_URL}/releases/download/${registro.release}/${id}.pdf`
+      : `${url}certificado.pdf`;
+    return `\n\n[![🎓 Descargar mi certificado](../../../certificados/descargar.svg)](${pdf})\n\n[Verificar credencial](${url})`;
+  }
+  return '';
+}
+
 /**
  * Genera el archivo README.md del Portafolio Profesional de Aprendizaje dentro de
  * aportes-comunidad/soluciones-retos/<usuario>/README.md
@@ -1580,7 +1607,7 @@ function generateStudentPortfolioReadme(student, evalResult) {
 
 *«${motivacion}»*
 
-${socialLinksBar.join(' • ')}
+${socialLinksBar.join(' • ')}${botonCertificado(user, evalResult)}
 
 ---
 
@@ -2526,6 +2553,8 @@ module.exports = {
   evaluateUserProgress,
   buildShareLinks,
   buildBitacoraIssueUrl,
+  cumpleRetosCertificado,
+  botonCertificado,
   generateStudentPortfolioReadme,
   processAndSortData,
   syncAllFiles,

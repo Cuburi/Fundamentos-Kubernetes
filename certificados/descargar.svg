@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="270" height="40" viewBox="0 0 270 40" role="img" aria-label="Descargar mi certificado">
+  <rect width="270" height="40" rx="8" fill="#074682"/>
+  <g fill="#fff">
+    <path d="M10 17l14-7 14 7-14 7zm6 5 8 4 8-4v6q-8 6-16 0z"/>
+    <path d="M37 17v11" stroke="#fff" stroke-width="2"/>
+    <text x="48" y="25" font-family="Verdana,Arial,sans-serif" font-weight="bold" font-size="14">Descargar mi certificado</text>
+    <path d="M248 12v12m-5-5 5 5 5-5m-12 8v3h14v-3" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/>
+  </g>
+</svg>

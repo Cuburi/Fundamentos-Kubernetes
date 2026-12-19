@@ -1,0 +1,78 @@
+name: 🎓 Emitir certificados de participación
+
+on:
+  workflow_run:
+    workflows: ["🏆 Gamificación - Evaluar Ejercicios y Actualizar Ranking Automáticamente"]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+  schedule:
+    - cron: '25 12 * * *'
+
+permissions:
+  contents: read
+
+jobs:
+  emitir:
+    if: >-
+      github.repository == 'edwinbermudez91/Fundamentos-Kubernetes' &&
+      github.ref == 'refs/heads/main' &&
+      (github.event_name != 'workflow_run' ||
+       (github.event.workflow_run.conclusion == 'success' &&
+        github.event.workflow_run.head_repository.full_name == github.repository))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      KCF_AUTORIZACION: kcf-autorizaciones-001
+      KCF_SHA256: fb011f16a801747ad5835e24729adc3d7eed31688b8919df978b843724715e91
+      KCF_RELEASE: kcf-certificados-${{ github.run_id }}
+    concurrency:
+      group: write-main
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: main
+          persist-credentials: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: '3.12'
+
+      - name: Preparar el evaluador y el generador PDF
+        run: |
+          python -m pip install reportlab==4.4.10 Pillow PyYAML jsonschema
+          helm version --short
+          python scripts/test_certificados.py
+
+      - name: Evaluar los 32 retos y emitir certificados autorizados
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/releases/tags/$KCF_AUTORIZACION" | jq -e '.immutable == true'
+          gh release download "$KCF_AUTORIZACION" -p autorizados.json -D "$RUNNER_TEMP"
+          echo "$KCF_SHA256  $RUNNER_TEMP/autorizados.json" | sha256sum -c -
+          export CERTIFICADOS_AUTORIZADOS
+          CERTIFICADOS_AUTORIZADOS=$(cat "$RUNNER_TEMP/autorizados.json")
+          python scripts/certificados.py --automatico
+
+      - name: Publicar certificados y portafolios en main
+        env:
+          GH_TOKEN: ${{ secrets.GH_BOT_PAT }}
+        run: |
+          git add -- certificados/ ':(glob)aportes-comunidad/soluciones-retos/*/README.md'
+          if git diff --cached --quiet; then
+            echo "Sin cambios en los certificados."
+            exit 0
+          fi
+          : "${GH_TOKEN:?Se requiere GH_BOT_PAT para publicar en main}"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'chore(certificados): sincronizar credenciales y portafolios [skip ci]'
+          gh auth setup-git
+          git push origin HEAD:main
+
+      - name: Publicar los originales y verificar la integridad de cada lote
+        env:
+          GH_TOKEN: ${{ secrets.GH_BOT_PAT }}
+        run: python scripts/publicar-certificados.py
