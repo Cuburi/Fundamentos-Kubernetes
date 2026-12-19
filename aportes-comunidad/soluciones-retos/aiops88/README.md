@@ -13,7 +13,7 @@
 
 <a href="https://github.com/aiops88"><img src="../../../recursos/insignias/botones/icon-github.svg" width="16" height="16" alt="GitHub"/> <b>GitHub (<code>@aiops88</code>)</b></a> • <a href="https://www.linkedin.com/in/airy-nc/"><img src="../../../recursos/insignias/botones/icon-linkedin.svg" width="16" height="16" alt="LinkedIn"/> <b>LinkedIn</b></a>
 
-[![🎓 Descargar mi certificado](../../../certificados/descargar.svg)](https://github.com/edwinbermudez91/Fundamentos-Kubernetes/releases/download/kcf-certificados-50517795198/KCF-80054AD439D44A49A26A65D65F65FAA2.pdf)
+[![🎓 Descargar mi certificado](../../../certificados/descargar.svg)](https://github.com/edwinbermudez91/Fundamentos-Kubernetes/releases/download/kcf-certificados-50519610718/KCF-80054AD439D44A49A26A65D65F65FAA2.pdf)
 
 [Verificar credencial](https://edwinbermudez91.github.io/Fundamentos-Kubernetes/certificados/KCF-80054AD439D44A49A26A65D65F65FAA2/)
 
