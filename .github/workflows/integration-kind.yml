@@ -1,8 +1,11 @@
 name: KubeCafé en Kind
 on:
   workflow_dispatch:
+  schedule:
+    - cron: '43 5 * * 3'
   pull_request:
     paths:
+      - 'scripts/ci/compatibilidad.sh'
       - 'proyecto-final/app/**'
       - 'proyecto-final/chart/**'
       - 'proyecto-final/scripts/test-integracion.sh'
@@ -11,6 +14,7 @@ on:
   push:
     branches: [main]
     paths:
+      - 'scripts/ci/compatibilidad.sh'
       - 'proyecto-final/app/**'
       - 'proyecto-final/chart/**'
       - 'proyecto-final/scripts/test-integracion.sh'
@@ -21,35 +25,44 @@ permissions:
   contents: read
 
 concurrency:
-  group: kind-ci-${{ github.ref }}
+  group: kind-ci-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
   integracion:
-    runs-on: ubuntu-24.04
+    name: ${{ matrix.perfil }} · ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        perfil: ${{ fromJSON((github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && '["base","actual"]' || '["base"]') }}
+        runner: ${{ fromJSON((github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && '["ubuntu-24.04","ubuntu-24.04-arm"]' || '["ubuntu-24.04"]') }}
+    runs-on: ${{ matrix.runner }}
     timeout-minutes: 20
     env:
+      PERFIL: ${{ matrix.perfil }}
       CLUSTER: kubecafe-ci-${{ github.run_id }}-${{ github.run_attempt }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
 
-      - name: Preparar Kind y las imágenes locales
+      - name: Instalar Kind, kubectl y Helm del perfil
+        run: scripts/ci/compatibilidad.sh "$PERFIL" "$RUNNER_TEMP/ci-tools"
+
+      - name: Construir las imágenes locales
         run: |
-          GOBIN="$RUNNER_TEMP" go install sigs.k8s.io/kind@v0.30.0
-          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
           echo "KUBECONFIG=$RUNNER_TEMP/kind.config" >> "$GITHUB_ENV"
           for app in caja barista mostrador; do
-            docker build -t "kubecafe-${app}:1.0.0" "proyecto-final/app/$app"
+            docker build --no-cache -t "kubecafe-${app}:1.0.0" "proyecto-final/app/$app"
           done
 
       - name: Crear clúster efímero e instalar Cilium
         run: |
           kind create cluster --name "$CLUSTER" --config .github/kind/cluster-ci.yaml \
-            --image kindest/node:v1.34.0 --kubeconfig "$KUBECONFIG"
+            --image "$NODE_IMAGE" --kubeconfig "$KUBECONFIG"
           helm repo add cilium https://helm.cilium.io/
-          helm install cilium cilium/cilium -n kube-system --version 1.18.6 \
+          helm install cilium cilium/cilium -n kube-system --version "$CILIUM_VERSION" \
             --set ipam.mode=kubernetes --set operator.replicas=1 --wait --timeout 5m
           kubectl wait --for=condition=Ready nodes --all --timeout=180s
           kubectl -n kube-system rollout status deployment/coredns --timeout=90s
@@ -62,6 +75,22 @@ jobs:
 
       - name: Probar servicios, pedidos, persistencia y aislamiento
         run: proyecto-final/scripts/test-integracion.sh "$CLUSTER"
+
+      - name: Registrar resultado de compatibilidad
+        if: always()
+        env:
+          ESTADO: ${{ job.status }}
+        run: |
+          {
+            echo "### $PERFIL · $RUNNER_OS $RUNNER_ARCH · $ESTADO"
+            echo "Kubernetes ${K8S_VERSION:-pendiente} · Cilium ${CILIUM_VERSION:-pendiente}"
+            echo '```'
+            docker version --format 'Docker {{.Server.Version}}'
+            kind version
+            helm version --short
+            kubectl version --client
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Recopilar estado y eventos sin exportar secretos
         if: failure() && env.KUBECONFIG != ''
@@ -79,6 +108,29 @@ jobs:
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: failure() && env.KUBECONFIG != ''
         with:
-          name: diagnostico-kind
+          name: diagnostico-kind-${{ matrix.runner }}-${{ matrix.perfil }}
           path: diagnostico/
           retention-days: 1
+
+  macos:
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    name: macOS ARM64 · herramientas · ${{ matrix.perfil }}
+    runs-on: macos-15
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        perfil: [base, actual]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Instalar herramientas sin modificar el sistema
+        run: scripts/ci/compatibilidad.sh "${{ matrix.perfil }}" "$RUNNER_TEMP/ci-tools"
+      - name: Verificar renderizado para la versión de Kubernetes del perfil
+        run: |
+          test "$(uname -m)" = arm64
+          for chart in semana-06-helm/1.ejemplos/kubecafe-chart proyecto-final/chart/kubecafe-express; do
+            helm lint "$chart"
+            helm template ci "$chart" --kube-version "$K8S_VERSION" >/dev/null
+          done

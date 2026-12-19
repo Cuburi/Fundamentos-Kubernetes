@@ -18,6 +18,7 @@ updates:
 
   - package-ecosystem: "docker"
     directories:
+      - "/.github/kind/advanced/git"
       - "/proyecto-final/app/caja"
       - "/proyecto-final/app/barista"
       - "/proyecto-final/app/mostrador"

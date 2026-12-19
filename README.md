@@ -718,6 +718,8 @@ flowchart LR
 
 ## 🛠️ Paso 0: Prepara tu Laboratorio
 
+Consulta la [matriz de compatibilidad](./COMPATIBILIDAD.md) antes de elegir las versiones de Kubernetes, Kind, Cilium y Helm.
+
 No necesitas tarjeta de crédito ni cuentas en la nube; todo corre en tu computador. Haz clic abajo según lo que quieras revisar:
 
 <details>

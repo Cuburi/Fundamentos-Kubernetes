@@ -48,7 +48,7 @@ jobs:
       - name: Crear Kind con Cilium
         run: |
           kind create cluster --name "$CLUSTER" --config .github/kind/advanced.yaml \
-            --image kindest/node:v1.34.0 --kubeconfig "$KUBECONFIG"
+            --image kindest/node:v1.34.0@sha256:7416a61b42b1662ca6ca89f02028ac133a309a2a30ba309614e8ec94d976dc5a --kubeconfig "$KUBECONFIG"
           if [[ "$GRUPO" == operacion ]]; then
             curl -fsSL --retry 3 https://github.com/kubernetes-sigs/gateway-api/releases/download/v1.3.0/standard-install.yaml |
               kubectl apply --server-side -f -

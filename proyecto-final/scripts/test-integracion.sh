@@ -11,7 +11,7 @@ kube delete pod cliente-ci aislado-ci --ignore-not-found --timeout=60s
 helm test kubecafe --kube-context "kind-$cluster" -n kubecafe-ci --logs --timeout 3m
 
 # El cliente autorizado alcanza el Mostrador y Caja.
-kube run cliente-ci --image=busybox:1.36 --restart=Never \
+kube run cliente-ci --image=busybox:1.36@sha256:73aaf090f3d85aa34ee199857f03fa3a95c8ede2ffd4cc2cdb5b94e566b11662 --restart=Never \
   --labels=app=kubecafe-test,release=kubecafe --command -- sleep 600
 kube wait --for=condition=Ready pod/cliente-ci --timeout=90s
 cliente() { kube exec cliente-ci -- wget -T 5 -qO- "$@"; }
@@ -42,7 +42,7 @@ pedido_listo
 echo "Persistencia del pedido verificada"
 
 # El mismo destino responde al cliente autorizado. El segundo Pod solo tiene DNS.
-kube run aislado-ci --image=busybox:1.36 --restart=Never --command -- sleep 120
+kube run aislado-ci --image=busybox:1.36@sha256:73aaf090f3d85aa34ee199857f03fa3a95c8ede2ffd4cc2cdb5b94e566b11662 --restart=Never --command -- sleep 120
 kube wait --for=condition=Ready pod/aislado-ci --timeout=60s
 cliente http://kubecafe-caja:8000/ready
 kube exec aislado-ci -- nslookup -type=A kubecafe-caja.kubecafe-ci.svc.cluster.local.

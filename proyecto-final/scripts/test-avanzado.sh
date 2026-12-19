@@ -71,7 +71,7 @@ operacion() {
   esperar ruta
   ip=$(kubectl get gateway gateway-lab -o jsonpath='{.status.addresses[0].value}')
   kubectl delete pod cliente-gateway --ignore-not-found --timeout=60s
-  kubectl run cliente-gateway --image=busybox:1.36 --restart=Never --command -- sleep 900
+  kubectl run cliente-gateway --image=busybox:1.36@sha256:73aaf090f3d85aa34ee199857f03fa3a95c8ede2ffd4cc2cdb5b94e566b11662 --restart=Never --command -- sleep 900
   kubectl wait --for=condition=Ready pod/cliente-gateway --timeout=90s
   esperar via_gateway
   echo "Gateway y HTTPRoute sirven /api/ready con PostgreSQL conectado"

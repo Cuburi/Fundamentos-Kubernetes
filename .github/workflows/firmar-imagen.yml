@@ -1,0 +1,49 @@
+name: Firmar imagen publicada
+on:
+  workflow_dispatch:
+    inputs:
+      componente:
+        description: Imagen de KubeCafé ya publicada en GHCR
+        required: true
+        type: choice
+        options: [caja, barista, mostrador]
+      digest:
+        description: Digest sha256 de la imagen revisada
+        required: true
+        type: string
+
+permissions: {}
+
+jobs:
+  firmar:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      packages: write
+      id-token: write
+      contents: read
+    env:
+      COMPONENTE: ${{ inputs.componente }}
+      DIGEST: ${{ inputs.digest }}
+      IDENTIDAD: https://github.com/${{ github.workflow_ref }}
+    steps:
+      - name: Verificar entrada e instalar Cosign
+        run: |
+          [[ "$COMPONENTE" =~ ^(caja|barista|mostrador)$ ]]
+          [[ "$DIGEST" =~ ^sha256:[a-f0-9]{64}$ ]]
+          curl -fsSL --retry 3 https://github.com/sigstore/cosign/releases/download/v3.1.7/cosign-linux-amd64 -o "$RUNNER_TEMP/cosign"
+          echo "51c91de4d1a42872db0067b48518175e8cb08f6c1d53c21bdc8cb1c552f53afe  $RUNNER_TEMP/cosign" | sha256sum -c -
+          chmod +x "$RUNNER_TEMP/cosign"
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+      - name: Firmar por digest con OIDC y verificar la identidad
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          export DOCKER_CONFIG="$RUNNER_TEMP/registro"
+          mkdir -m 700 "$DOCKER_CONFIG"
+          echo "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          imagen="ghcr.io/${GITHUB_REPOSITORY,,}/kubecafe-$COMPONENTE@$DIGEST"
+          cosign sign --yes "$imagen"
+          cosign verify --certificate-identity "$IDENTIDAD" \
+            --certificate-oidc-issuer https://token.actions.githubusercontent.com "$imagen"

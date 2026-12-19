@@ -18,7 +18,7 @@ secrets:
   postgresDb: "kubecafe"
 
 database:
-  image: "postgres:16-alpine"
+  image: "postgres:16-alpine@sha256:e7642ac3e515e24afb33f63eb6a21f3326e4c0ae6110129f5ef206ee48502c93"
   port: 5432
   storageSize: "1Gi"
   # Déjalo vacío ("") para usar el StorageClass dinámico por defecto del clúster (Kind: standard, k3s: local-path)

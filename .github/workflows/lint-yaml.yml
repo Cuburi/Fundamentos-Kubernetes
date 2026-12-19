@@ -93,7 +93,7 @@ jobs:
       - name: Comprobar workflows y scripts oficiales
         run: |
           actionlint
-          shellcheck scripts/*.sh proyecto-final/scripts/*.sh semana-01-arquitectura/0.prepara-tu-laboratorio/*.sh
+          shellcheck -x scripts/*.sh scripts/ci/*.sh proyecto-final/scripts/*.sh semana-01-arquitectura/0.prepara-tu-laboratorio/*.sh
 
       - name: Buscar secretos en la instantánea versionada
         run: |
