@@ -83,7 +83,7 @@ def pdf(ruta, ficha, enlace, plantilla=None, muestra=False):
     duracion = ("Duración: 7 semanas + Proyecto Final"
                 if ficha.get("proyectoFinal")
                 else "Duración: 7 semanas")
-    linea(duracion, 194, 22, azul, ancho=780, fuente="Helvetica-Bold")
+    linea(duracion, 178, 20, azul, ancho=780, fuente="Helvetica-Bold")
     linea("MEDELLÍN, COLOMBIA", 151, 21)
     linea("Fecha de emisión · " + fecha_legible(ficha["fecha"]), 120, 22,
           ancho=500, fuente="Helvetica")
