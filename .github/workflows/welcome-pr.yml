@@ -1,8 +1,9 @@
 name: 🎉 Bienvenida a Nuevos Aportes
 
 on:
-  pull_request_target:
-    types: [opened]
+  workflow_run:
+    workflows: ["🤖 Validar PR de Estudiante (Feedback y Protección)"]
+    types: [requested]
 
 permissions:
   pull-requests: write
@@ -10,7 +11,9 @@ permissions:
 jobs:
   welcome:
     name: Saludar al contribuyente
-    if: ${{ github.actor != 'dependabot[bot]' }}
+    if: github.event.workflow_run.event == 'pull_request' && github.event.workflow_run.actor.login != 'dependabot[bot]'
+    concurrency:
+      group: welcome-${{ github.event.workflow_run.head_repository.id }}-${{ github.event.workflow_run.head_branch }}
     runs-on: ubuntu-24.04
     steps:
       - name: Publicar comentario de bienvenida
@@ -18,17 +21,30 @@ jobs:
         with:
           script: |
             const marker = '<!-- welcome-pr-k8s -->';
-            const { data: comments } = await github.rest.issues.listComments({
-              owner: context.repo.owner,
-              repo: context.repo.repo,
-              issue_number: context.payload.pull_request.number,
-              per_page: 50
+            const run = context.payload.workflow_run;
+            const headRepo = run.head_repository;
+            if (!headRepo?.full_name || !run.head_branch) return;
+
+            // workflow_run puede traer pull_requests vacío, incluso para un fork.
+            const pulls = await github.paginate(github.rest.pulls.list, {
+              ...context.repo,
+              state: 'open',
+              head: headRepo.full_name.split("/")[0] + ':' + run.head_branch
             });
-            if (comments.some(c => (c.body || '').includes(marker))) {
-              return;
-            }
-            const user = context.payload.pull_request.user.login;
-            const comment = `${marker}\n### 🎉 ¡Hola @${user}! Gracias por tu aporte a Cloud Native Medellín 🏔️☕
+            for (const pr of pulls) {
+              if (pr.head.repo?.id !== headRepo.id || pr.head.ref !== run.head_branch ||
+                  pr.head.sha !== run.head_sha || !['main', 'master'].includes(pr.base.ref) ||
+                  pr.user.type === 'Bot') continue;
+
+              const target = { ...context.repo, issue_number: pr.number };
+              const comments = await github.paginate(github.rest.issues.listComments, {
+                ...target, per_page: 100
+              });
+              if (comments.some(c => c.user?.login === 'github-actions[bot]' &&
+                  c.body?.includes(marker))) continue;
+
+              const user = pr.user.login;
+              const comment = `${marker}\n### 🎉 ¡Hola @${user}! Gracias por tu aporte a Cloud Native Medellín 🏔️☕
 
             ¡Qué alegría tenerte aprendiendo en comunidad en este workshop de **De Cero a Capitán en Kubernetes**!
 
@@ -40,9 +56,5 @@ jobs:
 
             Un facilitador o mentor de la comunidad revisará tu Pull Request en breve. ¡A romper cosas sin miedo y seguir aprendiendo! 🚀`;
 
-            await github.rest.issues.createComment({
-              owner: context.repo.owner,
-              repo: context.repo.repo,
-              issue_number: context.payload.pull_request.number,
-              body: comment
-            });
+              await github.rest.issues.createComment({ ...target, body: comment });
+            }
